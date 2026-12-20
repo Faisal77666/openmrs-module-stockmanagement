@@ -27,6 +27,7 @@ import java.util.Random;
 
 import org.openmrs.api.context.Context;
 import org.openmrs.module.stockmanagement.api.dao.StockManagementDao;
+import org.openmrs.module.stockmanagement.api.db.StockItemDAO;
 import org.openmrs.module.stockmanagement.api.db.StockSourceDAO;
 import org.openmrs.module.stockmanagement.api.model.BatchJob;
 import org.openmrs.module.stockmanagement.api.model.BatchJobOwner;
@@ -208,13 +209,13 @@ public class EntityUtil {
 	
 	public StockItemTransaction newStockItemTransaction(StockManagementDao dao) {
 		StockItem stockItem = newStockItem(dao, false);
-		dao.saveStockItem(stockItem);
+		stockItemDAO().saveStockItem(stockItem);
 		
 		StockBatch stockBatch = newStockBatch(dao);
-		dao.saveStockBatch(stockBatch);
+		stockItemDAO().saveStockBatch(stockBatch);
 		
 		StockItemPackagingUOM stockItemPackagingUOM = newStockItemPackagingUOM(dao);
-		dao.saveStockItemPackagingUOM(stockItemPackagingUOM);
+		stockItemDAO().saveStockItemPackagingUOM(stockItemPackagingUOM);
 		
 		return newStockItemTransaction(dao, stockItem, stockBatch, stockItemPackagingUOM);
 	}
@@ -242,7 +243,7 @@ public class EntityUtil {
 	
 	public StockItemPackagingUOM newStockItemPackagingUOM(StockManagementDao dao, boolean associateStockItemUoms) {
 		StockItem stockItem = newStockItem(dao, false);
-		dao.saveStockItem(stockItem);
+		stockItemDAO().saveStockItem(stockItem);
 		return newStockItemPackagingUOM(dao, associateStockItemUoms, stockItem);
 	}
 	
@@ -299,13 +300,13 @@ public class EntityUtil {
 		stockItem.setPurchasePrice(getRandomBigDecimal());
 		if (associateUoMs) {
 			StockItemPackagingUOM purchasePriceUoM = newStockItemPackagingUOM(dao, false);
-			dao.saveStockItemPackagingUOM(purchasePriceUoM);
+			stockItemDAO().saveStockItemPackagingUOM(purchasePriceUoM);
 			stockItem.setPurchasePriceUoM(purchasePriceUoM);
 		}
 		stockItem.setDispensingUnit(getConcept());
 		if (associateUoMs) {
 			StockItemPackagingUOM defaultStockOperationsUoM = newStockItemPackagingUOM(dao, false);
-			dao.saveStockItemPackagingUOM(defaultStockOperationsUoM);
+			stockItemDAO().saveStockItemPackagingUOM(defaultStockOperationsUoM);
 			stockItem.setDefaultStockOperationsUoM(defaultStockOperationsUoM);
 		}
 		return stockItem;
@@ -313,7 +314,7 @@ public class EntityUtil {
 	
 	public StockBatch newStockBatch(StockManagementDao dao) {
 		StockItem stockItem = newStockItem(dao, false);
-		dao.saveStockItem(stockItem);
+		stockItemDAO().saveStockItem(stockItem);
 		return newStockBatch(dao, stockItem);
 	}
 	
@@ -338,9 +339,9 @@ public class EntityUtil {
 	
 	public StockRule newStockRule(StockManagementDao dao) {
 		StockItem stockItem = newStockItem(dao, false);
-		dao.saveStockItem(stockItem);
+		stockItemDAO().saveStockItem(stockItem);
 		StockItemPackagingUOM stockItemPackagingUOM = newStockItemPackagingUOM(dao);
-		dao.saveStockItemPackagingUOM(stockItemPackagingUOM);
+		stockItemDAO().saveStockItemPackagingUOM(stockItemPackagingUOM);
 		return newStockRule(dao, stockItem, stockItemPackagingUOM);
 	}
 	
@@ -384,13 +385,13 @@ public class EntityUtil {
 		stockOperationItem.setQuantity(getRandomBigDecimal());
 		stockOperationItem.setPurchasePrice(getRandomBigDecimal());
 		StockBatch stockBatch = newStockBatch(dao);
-		dao.saveStockBatch(stockBatch);
+		stockItemDAO().saveStockBatch(stockBatch);
 		stockOperationItem.setStockBatch(stockBatch);
 		StockItemPackagingUOM stockItemPackagingUOM = newStockItemPackagingUOM(dao);
-		dao.saveStockItemPackagingUOM(stockItemPackagingUOM);
+		stockItemDAO().saveStockItemPackagingUOM(stockItemPackagingUOM);
 		stockOperationItem.setStockItemPackagingUOM(stockItemPackagingUOM);
 		StockItem stockItem = newStockItem(dao, false);
-		dao.saveStockItem(stockItem);
+		stockItemDAO().saveStockItem(stockItem);
 		stockOperationItem.setStockItem(stockItem);
 		StockOperation stockOperation = newStockOperation(dao);
 		dao.saveStockOperation(stockOperation);
@@ -546,5 +547,9 @@ public class EntityUtil {
 		batchJob.setCompletedDate(getRandomDate());
 		batchJob.setOutputArtifactSize(getRandomLong());
 		return batchJob;
+	}
+	
+	private static StockItemDAO stockItemDAO() {
+		return Context.getRegisteredComponent("stockmanagement.StockItemDAO", StockItemDAO.class);
 	}
 }

@@ -58,6 +58,7 @@ import org.openmrs.module.stockmanagement.api.model.UserRoleScopeLocation;
 import org.openmrs.module.stockmanagement.api.model.UserRoleScopeOperationType;
 import org.openmrs.api.db.hibernate.DbSessionFactory;
 import org.openmrs.module.stockmanagement.api.dao.StockManagementDao;
+import org.openmrs.module.stockmanagement.api.db.StockItemDAO;
 import org.openmrs.module.stockmanagement.api.db.StockSourceDAO;
 import org.openmrs.test.jupiter.BaseModuleContextSensitiveTest;
 import org.openmrs.util.PrivilegeConstants;
@@ -122,6 +123,9 @@ public class StockManagementFlowsAndQueriesServiceTest extends BaseModuleContext
 	
 	@Autowired
 	private StockSourceDAO stockSourceDAO;
+	
+	@Autowired
+	private StockItemDAO stockItemDAO;
 	
 	private StockManagementDao daoInstance;
 	
@@ -959,7 +963,7 @@ public class StockManagementFlowsAndQueriesServiceTest extends BaseModuleContext
 		otherItem.setHasExpiration(true);
 		otherItem.setCreator(Context.getAuthenticatedUser());
 		otherItem.setDateCreated(new Date());
-		stockManagementService.saveStockItem(otherItem);
+		stockItemDAO.saveStockItem(otherItem);
 		createAndCompleteReceipt(parentParty, sampleStockItem, samplePackagingUom, BigDecimal.valueOf(10), "BATCH-ONE");
 		createAndCompleteReceipt(parentParty, otherItem, createPackagingUOM(otherItem, BigDecimal.ONE),
 		    BigDecimal.valueOf(5), "BATCH-OTHER");
@@ -1919,7 +1923,7 @@ public class StockManagementFlowsAndQueriesServiceTest extends BaseModuleContext
 		StockBatch batch = stockManagementService.getStockOperationByUuid(receipt.getUuid()).getStockOperationItems()
 		        .iterator().next().getStockBatch();
 		batch.setExpiration(DateUtils.addDays(new Date(), -1));
-		dao().saveStockBatch(batch);
+		stockItemDAO.saveStockBatch(batch);
 		Context.flushSession();
 		Context.clearSession();
 		assertEquals(0, BigDecimal.ZERO.compareTo(balanceAt(parentParty)));
@@ -2102,7 +2106,7 @@ public class StockManagementFlowsAndQueriesServiceTest extends BaseModuleContext
 		stockItem.setVoided(false);
 		stockItem.setCreator(Context.getAuthenticatedUser());
 		stockItem.setDateCreated(new Date());
-		return stockManagementService.saveStockItem(stockItem);
+		return stockItemDAO.saveStockItem(stockItem);
 	}
 	
 	private StockItemPackagingUOM createPackagingUOM(StockItem stockItem, BigDecimal factor) {
@@ -2114,7 +2118,7 @@ public class StockManagementFlowsAndQueriesServiceTest extends BaseModuleContext
 		packagingUom.setVoided(false);
 		packagingUom.setCreator(Context.getAuthenticatedUser());
 		packagingUom.setDateCreated(new Date());
-		return stockManagementService.saveStockItemPackagingUOM(packagingUom);
+		return stockItemDAO.saveStockItemPackagingUOM(packagingUom);
 	}
 	
 	private StockOperationDTO newReceiptDto(Party destinationParty, StockItem stockItem, StockItemPackagingUOM uom,

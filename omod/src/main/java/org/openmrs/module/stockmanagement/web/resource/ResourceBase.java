@@ -12,12 +12,15 @@ package org.openmrs.module.stockmanagement.web.resource;
 import org.openmrs.api.ValidationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
+import org.openmrs.module.stockmanagement.api.StockItemService;
 import org.openmrs.module.stockmanagement.api.StockManagementService;
 import org.openmrs.module.stockmanagement.api.UserRoleScopeService;
 import org.openmrs.module.stockmanagement.api.dto.Result;
+import org.openmrs.module.stockmanagement.api.utils.StockItemDTOConverter;
 import org.openmrs.module.webservices.rest.web.RequestContext;
 import org.openmrs.module.webservices.rest.web.resource.impl.AlreadyPaged;
 import org.openmrs.module.webservices.rest.web.resource.impl.DelegatingCrudResource;
+import org.openmrs.module.webservices.rest.web.response.IllegalRequestException;
 import org.springframework.validation.Errors;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Validator;
@@ -32,6 +35,8 @@ public abstract class ResourceBase<T> extends DelegatingCrudResource<T> {
 	private StockManagementService stockManagementService;
 	
 	private UserRoleScopeService userRoleScopeService;
+	
+	private StockItemService stockItemService;
 	
 	protected StockManagementService getStockManagementService() {
 		if (stockManagementService == null) {
@@ -60,6 +65,24 @@ public abstract class ResourceBase<T> extends DelegatingCrudResource<T> {
 	 */
 	protected void setUserRoleScopeService(UserRoleScopeService userRoleScopeService) {
 		this.userRoleScopeService = userRoleScopeService;
+	}
+	
+	protected StockItemService getStockItemService() {
+		if (stockItemService == null) {
+			stockItemService = Context.getService(StockItemService.class);
+		}
+		return stockItemService;
+	}
+	
+	/**
+	 * Exposes the service for tests; production code resolves it lazily from the context.
+	 */
+	protected void setStockItemService(StockItemService stockItemService) {
+		this.stockItemService = stockItemService;
+	}
+	
+	protected StockItemDTOConverter getStockItemDTOConverter() {
+		return new StockItemDTOConverter(getStockManagementService()::getConceptNames);
 	}
 	
 	protected void forbidden() {
@@ -133,6 +156,27 @@ public abstract class ResourceBase<T> extends DelegatingCrudResource<T> {
 	
 	protected <E> AlreadyPaged<E> toAlreadyPaged(Result<E> result, RequestContext context) {
 		return new AlreadyPaged<E>(context, result.getData(), result.hasMoreResults(), result.getTotalRecordCount());
+	}
+	
+	/**
+	 * @param page the rows of the requested page
+	 * @param totalCount the number of rows over all pages
+	 */
+	protected <E> AlreadyPaged<E> toAlreadyPaged(List<E> page, long totalCount, RequestContext context) {
+		return new AlreadyPaged<>(context, page, (context.getStartIndex() + 1L) * context.getLimit() < totalCount,
+		        totalCount);
+	}
+	
+	/**
+	 * The module's resources read startIndex as a page number, not a row offset, so the first row is
+	 * startIndex * limit.
+	 */
+	protected int getFirstResult(RequestContext context) {
+		return context.getStartIndex() * context.getLimit();
+	}
+	
+	protected IllegalRequestException badRequest(String messageKey) {
+		return new IllegalRequestException(Context.getMessageSourceService().getMessage(messageKey));
 	}
 	
 	protected <E> AlreadyPaged<E> toAlreadyPaged(List<E> result, RequestContext context) {

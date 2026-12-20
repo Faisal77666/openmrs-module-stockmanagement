@@ -58,6 +58,9 @@ public class UserRoleScopeLookupPrivilegeTest extends BaseModuleContextSensitive
 	private StockManagementService stockManagementService;
 	
 	@Autowired
+	private StockItemService stockItemService;
+	
+	@Autowired
 	private UserRoleScopeService userRoleScopeService;
 	
 	private Location scopedLocation;
@@ -86,13 +89,13 @@ public class UserRoleScopeLookupPrivilegeTest extends BaseModuleContextSensitive
 		stockItem.setConcept(drug.getConcept());
 		stockItem.setIsDrug(true);
 		stockItem.setHasExpiration(false);
-		stockManagementService.saveStockItem(stockItem);
+		stockItemService.saveStockItem(stockItem);
 		
 		packagingUom = new StockItemPackagingUOM();
 		packagingUom.setStockItem(stockItem);
 		packagingUom.setPackagingUom(drug.getConcept());
 		packagingUom.setFactor(BigDecimal.ONE);
-		stockManagementService.saveStockItemPackagingUOM(packagingUom);
+		stockItemService.saveStockItemPackagingUOM(packagingUom);
 	}
 	
 	@Test
